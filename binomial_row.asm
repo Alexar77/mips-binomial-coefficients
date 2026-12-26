@@ -19,7 +19,7 @@ loop:
     move $t5, $v0 # k! is now stored in $t5
 
 # Calculate (5-k)!
-    sub $t0, $s1, $s3  # Subtract n from 5 and store the result in $t0
+    sub $t0, $s1, $s3  # Subtract k from 5 and store the result in $t0
     jal factorial # Find the factorial of (5-k)!
     move $t6, $v0 # (5-k)! is now stored in $t6
 
@@ -30,10 +30,12 @@ loop:
 # Print the result
     li $v0, 1 # Load the print string syscall value
     syscall # Perform the print syscall
+    beq $s3, $s4, next # No comma after the last number
     li $v0,11 
-    li $a0,44 # print , after the number
+    li $a0,44 # Print a comma after the number
     syscall
 
+next:
     addi $s3, $s3, 1 # k + = 1
     j loop # repeat
 end_loop:
@@ -43,9 +45,8 @@ end_loop:
     syscall
 
 factorial:
-    addi $sp, $sp, -8 # Adjust stack pointer for 1 item
+    addi $sp, $sp, -4 # Adjust stack pointer for 1 item
     sw $ra, 0($sp) # Save the return address
-    sw $a0,4($sp) # Save the value of $a0 on the stack
     li $v0, 1 # Initialize factorial value to 1
     beqz $t0, end # If $t0 == 0, jump to end
 
